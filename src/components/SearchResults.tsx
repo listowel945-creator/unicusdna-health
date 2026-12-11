@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { search } from "@/lib/search";
+import { search, type SearchItem } from "@/lib/search";
 import { SearchBox } from "./SearchBox";
 
-export function SearchResults() {
+export function SearchResults({ index }: { index: SearchItem[] }) {
   const q = useSearchParams().get("q") ?? "";
-  const results = search(q);
+  const results = search(index, q);
   return (
     <>
       <div className="max-w-2xl"><SearchBox defaultValue={q} size="md" /></div>

@@ -1,4 +1,5 @@
 import type { QAndA } from "./types";
+import { getPerson } from "./people";
 
 // SAMPLE CONTENT: pending clinical review.
 export const qanda: QAndA[] = [
@@ -11,7 +12,7 @@ export const qanda: QAndA[] = [
       "Ibuprofen is not suitable for everyone. Ask a pharmacist first if you have stomach ulcers, kidney problems, heart disease, asthma that worsens with painkillers, are pregnant, or take blood thinners or blood pressure medicine.",
     ],
     category: "pharmacy-medication-safety",
-    answeredById: "founder",
+    answeredBy: getPerson("founder") ?? null,
   },
   {
     slug: "stop-bp-tablets-normal-readings",
@@ -22,6 +23,6 @@ export const qanda: QAndA[] = [
       "Your prescriber may adjust the dose if your lifestyle changes have made a big difference, but this should be planned and monitored.",
     ],
     category: "cardiovascular-health",
-    answeredById: "founder",
+    answeredBy: getPerson("founder") ?? null,
   },
 ];

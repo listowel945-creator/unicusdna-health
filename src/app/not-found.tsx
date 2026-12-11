@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { SearchBox } from "@/components/SearchBox";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
 export default function NotFound() {
   return (
+    <>
+    <Header />
     <section className="dna-grid bg-ink text-white">
       <Container className="max-w-2xl py-24 text-center">
         <p className="font-mono text-sm uppercase tracking-widest text-pulse">404</p>
@@ -12,5 +16,7 @@ export default function NotFound() {
         <div className="mt-8"><SearchBox size="md" /></div>
       </Container>
     </section>
+    <Footer />
+    </>
   );
 }

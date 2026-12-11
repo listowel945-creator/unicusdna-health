@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { MobileTabBar } from "@/components/MobileTabBar";
 import { site } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -26,12 +23,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GH" className={`${jakarta.variable} ${serif.variable} ${mono.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col pb-16 font-sans lg:pb-0">
-        <Header />
-        <main id="main" className="flex-1">{children}</main>
-        <Footer />
-        <MobileTabBar />
-      </body>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

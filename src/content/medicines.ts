@@ -1,6 +1,7 @@
 import type { MedicineGuide, ReviewInfo } from "./types";
+import { getPerson } from "./people";
 
-const pending: ReviewInfo = { reviewerId: null, reviewedAt: null, nextReviewDue: null };
+const pending: ReviewInfo = { reviewer: null, reviewedAt: null, nextReviewDue: null };
 const WHO = (path: string) => `https://www.who.int/${path}`;
 
 // SAMPLE CONTENT: pending clinical review. General information only; always
@@ -26,6 +27,7 @@ export const medicines: MedicineGuide[] = [
     ],
     references: [{ label: "WHO Model List of Essential Medicines.", url: WHO("groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists") }],
     review: pending,
+    author: getPerson("founder") ?? null,
   },
   {
     slug: "artemether-lumefantrine",
@@ -48,6 +50,7 @@ export const medicines: MedicineGuide[] = [
     ],
     references: [{ label: "WHO guidelines for malaria.", url: WHO("publications/i/item/guidelines-for-malaria") }],
     review: pending,
+    author: getPerson("founder") ?? null,
   },
   {
     slug: "oral-rehydration-salts",
@@ -69,6 +72,7 @@ export const medicines: MedicineGuide[] = [
     ],
     references: [{ label: "WHO. Diarrhoeal disease fact sheet.", url: WHO("news-room/fact-sheets/detail/diarrhoeal-disease") }],
     review: pending,
+    author: getPerson("founder") ?? null,
   },
 ];
 
