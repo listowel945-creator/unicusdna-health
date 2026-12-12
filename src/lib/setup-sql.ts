@@ -22,12 +22,15 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.admins
-    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    where lower(trim(email)) = lower(trim(coalesce(auth.jwt() ->> 'email', '')))
   );
 $$;
 
 drop policy if exists "admins read own list" on public.admins;
 create policy "admins read own list" on public.admins for select using (public.is_admin());
+-- Newer Supabase projects don't grant API access to new objects automatically.
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
 
 -- Ask a health professional -------------------------------------------------
 create table if not exists public.questions (
@@ -125,4 +128,10 @@ begin
 end;
 $$;
 grant execute on function public.record_view(text) to anon, authenticated;
+
+-- Table access for the website (Row Level Security above still decides which rows).
+grant select, insert, update, delete on public.questions, public.contact_messages, public.newsletter_subscribers to authenticated;
+grant insert on public.questions, public.contact_messages, public.newsletter_subscribers, public.comments to anon;
+grant select, insert, update, delete on public.comments to authenticated;
+grant select on public.admins, public.page_views to authenticated;
 `;
