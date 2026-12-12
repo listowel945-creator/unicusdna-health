@@ -6,6 +6,8 @@ import { Container, SampleNotice } from "@/components/ui";
 import { ArticleCard, CoverArt } from "@/components/ArticleCard";
 import { MedicalDisclaimer, ReviewBox } from "@/components/ReviewBox";
 import { ShareBar } from "@/components/ShareBar";
+import { Comments } from "@/components/Comments";
+import { ArticleJsonLd } from "@/components/JsonLd";
 import { getArticle, getArticles } from "@/lib/cms";
 import { getCategory } from "@/content/categories";
 import type { Block } from "@/content/types";
@@ -51,6 +53,7 @@ export default async function ArticlePage({ params }: PageProps<"/articles/[slug
 
   return (
     <article>
+      <ArticleJsonLd article={article} />
       <header className="dna-grid bg-ink text-white">
         <Container className="max-w-4xl py-10 sm:py-14">
           <nav aria-label="Breadcrumb" className="mb-4 text-sm text-white/70">
@@ -90,10 +93,7 @@ export default async function ArticlePage({ params }: PageProps<"/articles/[slug
               <Link key={t} href={`/search?q=${encodeURIComponent(t)}`} className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs text-slate-700 hover:bg-helix-50 hover:text-helix">#{t}</Link>
             ))}
           </div>
-          <section aria-labelledby="comments" className="rounded-2xl border border-dashed border-slate-300 p-6 text-center">
-            <h2 id="comments" className="font-extrabold">Comments</h2>
-            <p className="mt-1 text-sm text-slate-600">Moderated reader comments arrive in Stage 4.</p>
-          </section>
+          <Comments slug={article.slug} />
         </div>
       </Container>
 

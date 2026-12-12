@@ -32,7 +32,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
     { label: "New questions", value: newQuestions, href: "/admin/questions" },
     { label: "Comments to moderate", value: pendingComments, href: "/admin/comments" },
     { label: "New messages", value: newMessages, href: "/admin/messages" },
-    { label: "Newsletter subscribers", value: subscribers, href: "/admin" },
+    { label: "Newsletter subscribers", value: subscribers, href: "/admin/subscribers" },
   ];
 
   return (

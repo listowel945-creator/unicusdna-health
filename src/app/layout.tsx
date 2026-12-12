@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   title: { default: `${site.displayName}: ${site.tagline}`, template: `%s · ${site.displayName}` },
   description: site.description,
   openGraph: { siteName: site.displayName, type: "website", locale: "en_GH" },
-  // Keep the preview out of search engines until launch (Stage 6).
-  robots: { index: false, follow: false },
+  // Kept out of search engines until launch (Stage 6 sets ALLOW_INDEXING=true).
+  robots: site.allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +24,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GH" className={`${jakarta.variable} ${serif.variable} ${mono.variable} antialiased`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

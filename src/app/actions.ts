@@ -41,6 +41,33 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   return { ok: true, message: "Thanks, we'll be in touch." };
 }
 
+export async function submitComment(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (str(fd, "website")) return { ok: true, message: "Thanks." };
+  const slug = str(fd, "slug");
+  const name = str(fd, "display_name");
+  const email = str(fd, "email");
+  const body = str(fd, "body");
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return { ok: false, message: "Something went wrong. Please refresh and try again." };
+  if (name.length < 2 || name.length > 60) return { ok: false, message: "Please add a display name (2 to 60 characters)." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Please add a valid email address. It is never shown." };
+  if (body.length < 2 || body.length > 2000) return { ok: false, message: "Please write a comment of up to 2,000 characters." };
+  if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: comments aren't stored yet.)" };
+  const { error } = await createPublicClient().from("comments").insert({ content_slug: slug, display_name: name, email, body });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
+  return { ok: true, message: "Thanks! Your comment will appear once a moderator has checked it." };
+}
+
+export async function subscribe(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (str(fd, "website")) return { ok: true, message: "Thanks!" };
+  const email = str(fd, "email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { ok: false, message: "Please enter a valid email address." };
+  if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: sign-ups aren't stored yet.)" };
+  const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email, source: str(fd, "source").slice(0, 60) || null });
+  // 23505 = already subscribed; treat as success without revealing it.
+  if (error && error.code !== "23505") return { ok: false, message: "Sorry, something went wrong. Please try again later." };
+  return { ok: true, message: "You're subscribed. Look out for your first weekly health digest." };
+}
+
 export async function recordView(path: string) {
   if (!supabaseConfigured || typeof path !== "string" || !path.startsWith("/") || path.startsWith("/admin") || path.startsWith("/studio")) return;
   await createPublicClient().rpc("record_view", { p_path: path.slice(0, 200) });
