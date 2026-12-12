@@ -10,7 +10,8 @@ export async function requireAdmin() {
   const { data } = await supabase.auth.getUser();
   const email = data.user?.email;
   if (!email) redirect("/admin/login");
-  const { data: rows } = await supabase.from("admins").select("email").eq("email", email.toLowerCase()).limit(1);
-  if (!rows?.length) redirect("/admin/login?error=not-admin");
+  // Same check the database's security rules use (case-insensitive email match).
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) redirect("/admin/login?error=not-admin");
   return { supabase, email };
 }

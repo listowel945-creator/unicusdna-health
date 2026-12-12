@@ -28,7 +28,7 @@ Until you finish these steps, the site keeps working and shows the bundled sampl
    - For the region, choose **West EU (London)** or the nearest one to Ghana.
 3. When the project is ready, open **SQL Editor → New query**:
    - Paste the whole contents of `supabase/migrations/0001_init.sql` from this repo, then click **Run**.
-   - At the bottom of that file there's a line with `you@example.com`. Replace that with your own email, remove the `--` at the start of the line, and run that line on its own.
+   - Before clicking Run, change `you@example.com` on the last line to your own login email.
 4. Go to **Authentication → Users → Add user → Create new user**:
    - Use the same email and a strong password, and tick **Auto confirm user**.
 5. Go to **Project Settings → API** (or **Data API**) and copy:

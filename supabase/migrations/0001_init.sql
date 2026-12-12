@@ -81,7 +81,8 @@ create policy "admins moderate comments" on public.comments for update using (pu
 drop policy if exists "admins delete comments" on public.comments;
 create policy "admins delete comments" on public.comments for delete using (public.is_admin());
 -- Email addresses of commenters are never exposed publicly:
-revoke select (email) on public.comments from anon;
+revoke select on public.comments from anon;
+grant select (id, created_at, content_slug, display_name, body, status) on public.comments to anon;
 
 -- Newsletter -----------------------------------------------------------------
 create table if not exists public.newsletter_subscribers (
@@ -123,5 +124,5 @@ end;
 $$;
 grant execute on function public.record_view(text) to anon, authenticated;
 
--- FINAL STEP: replace the email below with your own, then run this line.
--- insert into public.admins (email) values ('you@example.com');
+-- FINAL STEP: replace you@example.com with the email you sign in with.
+insert into public.admins (email) values (lower('you@example.com')) on conflict (email) do nothing;
