@@ -1,9 +1,5 @@
-import { articles } from "@/content/articles";
-import { videos } from "@/content/videos";
-import { myths } from "@/content/myths";
-import { medicines } from "@/content/medicines";
-import { qanda } from "@/content/qanda";
 import { categories, getCategory } from "@/content/categories";
+import type { Article, MedicineGuide, Myth, QAndA, Video } from "@/content/types";
 
 export interface SearchItem {
   type: "Article" | "Video" | "Myth" | "Medicine" | "Q&A" | "Topic";
@@ -16,8 +12,9 @@ export interface SearchItem {
 
 const norm = (s: string) => s.toLowerCase();
 
-// A static index for Stage 2. Stage 4 replaces this with CMS-powered search.
-export const searchIndex: SearchItem[] = [
+// Built on the server from CMS content, then searched in the browser.
+export function makeIndex({ articles, videos, myths, medicines, qanda }: { articles: Article[]; videos: Video[]; myths: Myth[]; medicines: MedicineGuide[]; qanda: QAndA[] }): SearchItem[] {
+  return [
   ...articles.map((a) => ({
     type: "Article" as const, title: a.title, summary: a.summary, href: `/articles/${a.slug}`,
     category: getCategory(a.category)?.name,
@@ -43,9 +40,10 @@ export const searchIndex: SearchItem[] = [
     type: "Topic" as const, title: c.name, summary: c.blurb, href: `/topics/${c.slug}`,
     haystack: norm(`${c.name} ${c.blurb}`),
   })),
-];
+  ];
+}
 
-export function search(query: string): SearchItem[] {
+export function search(searchIndex: SearchItem[], query: string): SearchItem[] {
   const terms = norm(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   return searchIndex

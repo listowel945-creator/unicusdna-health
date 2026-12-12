@@ -1,9 +1,10 @@
 import type { Article, ReviewInfo } from "./types";
+import { getPerson } from "./people";
 
 // SAMPLE CONTENT for layout previews. Written from WHO guidance but NOT yet
 // clinically reviewed: every article shows "Awaiting clinical review" until a
 // named reviewer signs it off in the CMS.
-const pending: ReviewInfo = { reviewerId: null, reviewedAt: null, nextReviewDue: null };
+const pending: ReviewInfo = { reviewer: null, reviewedAt: null, nextReviewDue: null };
 
 const WHO = (path: string) => `https://www.who.int/${path}`;
 
@@ -15,7 +16,7 @@ export const articles: Article[] = [
       "Many adults with high blood pressure feel completely well. Here is what the numbers mean, why it matters and the simple changes that help.",
     category: "cardiovascular-health",
     tags: ["hypertension", "stroke", "salt", "screening"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-12-08",
     readMinutes: 4,
     featured: true,
@@ -49,7 +50,7 @@ export const articles: Article[] = [
       "Not every fever is malaria. A quick test tells you whether antimalarials will help and protects these medicines for the future.",
     category: "infectious-diseases",
     tags: ["malaria", "fever", "rapid diagnostic test", "mosquito nets"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-12-06",
     readMinutes: 4,
     featured: true,
@@ -88,7 +89,7 @@ export const articles: Article[] = [
       "Antibiotics do not work on colds or flu. Using them wrongly makes infections harder to treat for everyone.",
     category: "pharmacy-medication-safety",
     tags: ["antibiotics", "antimicrobial resistance", "self-medication"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-12-04",
     readMinutes: 3,
     featured: true,
@@ -117,7 +118,7 @@ export const articles: Article[] = [
       "Type 2 diabetes can develop slowly for years. Knowing the signs and your risk helps you catch it early.",
     category: "diabetes-metabolic-health",
     tags: ["diabetes", "blood sugar", "screening"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-12-02",
     readMinutes: 3,
     trending: true,
@@ -151,7 +152,7 @@ export const articles: Article[] = [
       "Low mood that lasts for weeks is not weakness. Here's how to recognise depression and where to find support.",
     category: "mental-health",
     tags: ["depression", "mental health", "support"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-11-30",
     readMinutes: 3,
     trending: true,
@@ -181,7 +182,7 @@ export const articles: Article[] = [
       "Regular check-ups in pregnancy protect mother and baby. Here's what to expect and the danger signs never to ignore.",
     category: "maternal-child-health",
     tags: ["pregnancy", "antenatal care", "danger signs"],
-    authorId: "editorial-team",
+    author: getPerson("editorial-team") ?? null,
     publishedAt: "2026-11-28",
     readMinutes: 4,
     body: [

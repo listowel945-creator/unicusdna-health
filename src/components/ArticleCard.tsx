@@ -5,8 +5,14 @@ import { CategoryIcon } from "./CategoryIcon";
 import { ReviewBadge } from "./ReviewBox";
 import { formatDate } from "@/lib/site";
 
-export function CoverArt({ categorySlug, size = "md", fill = false }: { categorySlug: string; size?: "md" | "lg"; fill?: boolean }) {
+export function CoverArt({ categorySlug, size = "md", fill = false, image }: { categorySlug: string; size?: "md" | "lg"; fill?: boolean; image?: Article["image"] }) {
   const cat = getCategory(categorySlug);
+  if (image?.url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={`${image.url}?w=1200&auto=format&q=75`} alt={image.alt} loading="lazy" className={`w-full object-cover ${fill ? "h-full min-h-56" : size === "lg" ? "aspect-[16/9]" : "aspect-[16/10]"}`} />
+    );
+  }
   return (
     <div className={`dna-grid relative flex items-center justify-center overflow-hidden bg-ink ${fill ? "h-full min-h-56" : size === "lg" ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
       <div className="helix-gradient absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-40 blur-2xl" />
@@ -21,7 +27,7 @@ export function ArticleCard({ article, variant = "default" }: { article: Article
   if (variant === "compact") {
     return (
       <Link href={`/articles/${article.slug}`} className="group flex gap-4 rounded-2xl p-2 hover:bg-white">
-        <div className="w-28 shrink-0 overflow-hidden rounded-xl sm:w-32"><CoverArt categorySlug={article.category} /></div>
+        <div className="w-28 shrink-0 overflow-hidden rounded-xl sm:w-32"><CoverArt categorySlug={article.category} image={article.image} /></div>
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-wider text-helix">{cat?.name}</p>
           <h3 className="mt-1 line-clamp-2 font-bold leading-snug group-hover:text-helix">{article.title}</h3>
@@ -36,9 +42,9 @@ export function ArticleCard({ article, variant = "default" }: { article: Article
       className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg ${variant === "feature" ? "lg:col-span-2 lg:row-span-2" : ""}`}
     >
       {variant === "feature" ? (
-        <div className="flex-1"><CoverArt categorySlug={article.category} size="lg" fill /></div>
+        <div className="flex-1"><CoverArt categorySlug={article.category} size="lg" fill image={article.image} /></div>
       ) : (
-        <CoverArt categorySlug={article.category} />
+        <CoverArt categorySlug={article.category} image={article.image} />
       )}
       <div className={`flex flex-col gap-3 p-5 ${variant === "feature" ? "" : "flex-1"}`}>
         <div className="flex flex-wrap items-center gap-2">

@@ -1,10 +1,9 @@
 import { BadgeCheck, Clock } from "lucide-react";
-import type { ReviewInfo } from "@/content/types";
-import { getPerson } from "@/content/people";
+import type { Person, ReviewInfo } from "@/content/types";
 import { formatDate } from "@/lib/site";
 
 export function ReviewBadge({ review }: { review: ReviewInfo }) {
-  return review.reviewerId ? (
+  return review.reviewer ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-fact">
       <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Medically reviewed
     </span>
@@ -15,14 +14,13 @@ export function ReviewBadge({ review }: { review: ReviewInfo }) {
   );
 }
 
-export function ReviewBox({ review, authorId, publishedAt }: { review: ReviewInfo; authorId: string; publishedAt?: string }) {
-  const author = getPerson(authorId);
-  const reviewer = getPerson(review.reviewerId);
+export function ReviewBox({ review, author, publishedAt }: { review: ReviewInfo; author?: Person | null; publishedAt?: string }) {
+  const reviewer = review.reviewer;
   return (
     <aside aria-label="Authorship and review" className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm sm:grid-cols-3">
       <div>
         <p className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Written by</p>
-        <p className="mt-1 font-bold">{author?.name}</p>
+        <p className="mt-1 font-bold">{author?.name ?? "unicusdna Editorial Team"}</p>
         {author?.credentials && <p className="text-slate-600">{author.credentials}</p>}
       </div>
       <div>

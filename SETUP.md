@@ -1,0 +1,80 @@
+# Setting up the content editor and database
+
+This takes about 30 minutes, once. You need two free accounts, and then you paste their keys into Vercel. No coding is needed.
+
+Until you finish these steps, the site keeps working and shows the bundled sample content.
+
+---
+
+## Part A: Sanity (the content editor), about 10 minutes
+
+1. Go to **sanity.io** and sign up with GitHub or Google.
+2. Create a new project:
+   - Name it **unicusdna**.
+   - Use the dataset **production**, with **Public** visibility. Only published content is ever public.
+   - If Sanity offers to install a template or run a command, skip it. The editor is already built into your site.
+3. Open the project at **sanity.io/manage** and copy the **Project ID**. It's a short code such as `ab12cd34`.
+4. Go to **API → CORS origins → Add CORS origin**:
+   - Add `https://unicusdna-health.vercel.app` and tick **Allow credentials**. Use your own Vercel address if it's different.
+   - Add `http://localhost:3000` as well if you ever run the site on your computer.
+5. Go to **API → Tokens → Add API token**. Name it `starter-import` and give it **Editor** permissions, then copy the token. You only need it once, in Part D.
+
+## Part B: Supabase (the database and admin login), about 10 minutes
+
+1. Go to **supabase.com** and sign up.
+2. Create a **New project**:
+   - Name it **unicusdna**.
+   - Choose a strong database password and save it in a password manager.
+   - For the region, choose **West EU (London)** or the nearest one to Ghana.
+3. When the project is ready, open **SQL Editor → New query**:
+   - Paste the whole contents of `supabase/migrations/0001_init.sql` from this repo, then click **Run**.
+   - At the bottom of that file there's a line with `you@example.com`. Replace that with your own email, remove the `--` at the start of the line, and run that line on its own.
+4. Go to **Authentication → Users → Add user → Create new user**:
+   - Use the same email and a strong password, and tick **Auto confirm user**.
+5. Go to **Project Settings → API** (or **Data API**) and copy:
+   - the **Project URL**, which looks like `https://xxxx.supabase.co`
+   - the **Publishable key** (`sb_publishable_…`). On older projects it's called the **anon public key**.
+
+   Never copy the `service_role` or secret key anywhere.
+
+## Part C: Add the keys to Vercel, about 5 minutes
+
+In Vercel, open your project and go to **Settings → Environment Variables**. Add each of these for **all environments**:
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Project ID from A3 |
+| `NEXT_PUBLIC_SANITY_DATASET` | `production` |
+| `SANITY_API_WRITE_TOKEN` | Token from A5 (temporary) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL from B5 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key from B5 |
+| `NEXT_PUBLIC_SITE_URL` | Your Vercel address, e.g. `https://unicusdna-health.vercel.app` |
+
+Then go to **Deployments**, click **⋯** on the latest deployment, and choose **Redeploy**.
+
+## Part D: First sign-in
+
+1. Open `your-site/admin` and sign in with the email and password from B4.
+2. Click **Import starter content**. This copies the sample articles, myths and medicine guides into the editor.
+3. Click **Open content editor** (`/studio`) and sign in with your Sanity account.
+4. In Vercel, **delete `SANITY_API_WRITE_TOKEN`** and redeploy. You won't need it again.
+
+## Publishing day to day
+
+- **Write or edit** in `/studio` and press **Publish**. The site updates within an hour. For instant updates, set up the optional webhook below.
+- **Schedule** a post by setting its **Publish date** in the future. It appears automatically after that time.
+- **Feature** an article on the homepage by switching **Feature on homepage** on.
+- **Clinical sign-off:** in **Review & sources**, choose a reviewer, a review date and at least one reference. Publishing is blocked until these are filled in. You can sign off only as a person marked **Can sign off clinical content** under *Authors & reviewers*, so open your own profile first and complete it (name, MPharm, GPhC number).
+- **Questions, comments and messages** are handled at `/admin`.
+
+## Optional: instant updates when you publish
+
+1. In Vercel, add `SANITY_REVALIDATE_SECRET` with any long random text, then redeploy.
+2. In **sanity.io/manage → API → Webhooks → Create webhook**:
+   - **URL:** `https://your-site/api/revalidate`
+   - **Trigger on:** Create, Update, Delete
+   - **Secret:** the same text as in step 1
+
+## Optional: two-step login for admin
+
+In **Supabase → Authentication → Sign In / Providers**, enable **Multi-Factor Authentication (TOTP)**. A screen to enrol your authenticator app is planned for the security pass in Stage 5.

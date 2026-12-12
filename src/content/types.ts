@@ -32,7 +32,15 @@ export interface Person {
   role: string;
   registration?: string;
   bio: string;
+  photoUrl?: string | null;
+  canReview?: boolean;
+  featured?: boolean;
   placeholder?: boolean;
+}
+
+export interface ImageRef {
+  url: string;
+  alt: string;
 }
 
 export interface Reference {
@@ -48,7 +56,7 @@ export type Block =
 
 export interface ReviewInfo {
   /** null until a named clinical reviewer signs it off */
-  reviewerId: string | null;
+  reviewer: Person | null;
   reviewedAt: string | null;
   nextReviewDue: string | null;
 }
@@ -59,7 +67,8 @@ export interface Article {
   summary: string;
   category: CategorySlug;
   tags: string[];
-  authorId: string;
+  author: Person | null;
+  image?: ImageRef | null;
   publishedAt: string;
   readMinutes: number;
   featured?: boolean;
@@ -102,6 +111,7 @@ export interface MedicineGuide {
   cautions: string[];
   references: Reference[];
   review: ReviewInfo;
+  author?: Person | null;
 }
 
 export interface QAndA {
@@ -110,5 +120,5 @@ export interface QAndA {
   askedBy: string;
   answer: string[];
   category: CategorySlug;
-  answeredById: string;
+  answeredBy: Person | null;
 }
