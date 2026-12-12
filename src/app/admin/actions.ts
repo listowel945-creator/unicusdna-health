@@ -16,7 +16,10 @@ export async function signIn(_prev: LoginState, fd: FormData): Promise<LoginStat
   if (!supabaseConfigured) return { error: "The database isn't connected yet. Follow SETUP.md to add your Supabase keys." };
   const supabase = await createAuthClient();
   const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email") ?? ""), password: String(fd.get("password") ?? "") });
-  if (error) return { error: "Email or password is incorrect." };
+  if (error) {
+    if (/confirm/i.test(error.message)) return { error: "This account hasn't been confirmed. In Supabase → Authentication → Users, open the user and confirm it (or recreate it with 'Auto confirm user' ticked)." };
+    return { error: "Email or password is incorrect. Check the user exists in Supabase → Authentication → Users." };
+  }
   redirect("/admin");
 }
 
