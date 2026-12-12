@@ -43,6 +43,7 @@ export async function setCommentStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (status === "delete") await supabase.from("comments").delete().eq("id", String(fd.get("id")));
   else if (["approved", "rejected", "pending"].includes(status)) await supabase.from("comments").update({ status }).eq("id", String(fd.get("id")));
+  revalidateTag("comments", "max");
   revalidatePath("/admin/comments");
 }
 
@@ -93,4 +94,11 @@ export async function importStarterContent(): Promise<void> {
   await tx.commit();
   revalidateTag("cms", "max");
   redirect("/admin?import=done");
+}
+
+export async function setSubscriberStatus(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const unsubscribed = String(fd.get("unsubscribed")) === "true";
+  await supabase.from("newsletter_subscribers").update({ unsubscribed }).eq("id", String(fd.get("id")));
+  revalidatePath("/admin/subscribers");
 }

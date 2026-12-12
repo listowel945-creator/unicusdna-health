@@ -78,3 +78,10 @@ Then go to **Deployments**, click **⋯** on the latest deployment, and choose *
 ## Optional: two-step login for admin
 
 In **Supabase → Authentication → Sign In / Providers**, enable **Multi-Factor Authentication (TOTP)**. A screen to enrol your authenticator app is planned for the security pass in Stage 5.
+
+## Stage 4: engagement features
+
+- **Comments**: readers post under each article. Nothing appears until you approve it in **/admin → Comments**.
+- **Newsletter**: sign-ups from the footer and homepage land in **/admin → Subscribers**. Use **Download CSV** to import them into Brevo or MailerLite when you start sending.
+- **Analytics**: in Vercel, open the project → **Analytics** tab → **Enable** (free on the Hobby plan). Visitor counts appear there within a few minutes. No cookies are used.
+- **Search engines**: the site stays hidden from Google until launch. At Stage 6 add `ALLOW_INDEXING` = `true` in Vercel and redeploy.
