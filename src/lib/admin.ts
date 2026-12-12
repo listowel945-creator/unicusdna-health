@@ -11,7 +11,12 @@ export async function requireAdmin() {
   const email = data.user?.email;
   if (!email) redirect("/admin/login");
   // Same check the database's security rules use (case-insensitive email match).
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (isAdmin !== true) redirect("/admin/login?error=not-admin");
+  const { data: isAdmin, error } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) {
+    // Show what was checked, so a mismatch or a database problem is visible on the login page.
+    const params = new URLSearchParams({ error: "not-admin", as: email });
+    if (error) params.set("detail", `${error.code ?? ""} ${error.message}`.trim().slice(0, 200));
+    redirect(`/admin/login?${params}`);
+  }
   return { supabase, email };
 }

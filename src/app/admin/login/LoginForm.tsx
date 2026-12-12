@@ -6,10 +6,22 @@ import { signIn, type LoginState } from "../actions";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(signIn, null);
-  const notAdmin = useSearchParams().get("error") === "not-admin";
+  const params = useSearchParams();
+  const notAdmin = params.get("error") === "not-admin";
+  const signedInAs = params.get("as");
+  const detail = params.get("detail");
   return (
     <form action={action} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-      {notAdmin && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm">This account isn&apos;t on the admin list. Add your email to the <code>admins</code> table (see SETUP.md).</p>}
+      {notAdmin && (
+        <div role="alert" className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm">
+          {detail ? (
+            <p>Signed in, but the admin check couldn&apos;t run. Database message: <code className="break-all">{detail}</code></p>
+          ) : (
+            <p>This account isn&apos;t on the admin list. Add your email to the <code>admins</code> table (see SETUP.md).</p>
+          )}
+          {signedInAs && <p>Signed in as: <code className="break-all">&quot;{signedInAs}&quot;</code></p>}
+        </div>
+      )}
       <div>
         <label htmlFor="email" className="block font-bold">Email</label>
         <input id="email" name="email" type="email" required autoComplete="email" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3" />
