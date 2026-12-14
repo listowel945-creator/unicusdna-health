@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { createAuthClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
@@ -115,6 +115,13 @@ export async function setMessageStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (["new", "replied", "archived"].includes(status)) await supabase.from("contact_messages").update({ status }).eq("id", String(fd.get("id")));
   revalidatePath("/admin/messages");
+}
+
+/** Clears the site's content cache so anything just published in Sanity shows straight away. */
+export async function refreshSiteContent(): Promise<void> {
+  await requireAdmin();
+  updateTag("cms");
+  redirect("/admin?refreshed=1");
 }
 
 /** Copies the bundled sample content into Sanity so it can be edited there. */

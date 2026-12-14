@@ -5,6 +5,8 @@ import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
+import { sitePath } from "./src/sanity/siteUrl";
+import { viewOnSite } from "./src/sanity/viewOnSite";
 
 export default defineConfig({
   basePath: "/studio",
@@ -12,6 +14,14 @@ export default defineConfig({
   projectId: projectId || "missing",
   dataset,
   schema: { types: schemaTypes },
+  document: {
+    // Adds "View on site" next to Publish, and "Open preview" in the ⋯ menu.
+    actions: (prev, ctx) => (sitePath({ _type: ctx.schemaType }) ? [...prev, viewOnSite] : prev),
+    productionUrl: async (prev, { document }) => {
+      const path = sitePath(document as Parameters<typeof sitePath>[0]);
+      return path && typeof window !== "undefined" ? `${window.location.origin}${path}` : prev;
+    },
+  },
   plugins: [
     structureTool({
       structure: (S) =>

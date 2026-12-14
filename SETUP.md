@@ -61,7 +61,7 @@ Then go to **Deployments**, click **⋯** on the latest deployment, and choose *
 
 ## Publishing day to day
 
-- **Write or edit** in `/studio` and press **Publish**. The site updates within an hour. For instant updates, set up the optional webhook below.
+- **Write or edit** in `/studio` and press **Publish**. With the webhook below, the site updates within seconds. Press **View on site** (next to Publish) to open the live page. If something hasn't appeared, press **Refresh site now** on `/admin`.
 - **Schedule** a post by setting its **Publish date** in the future. It appears automatically after that time.
 - **Feature** an article on the homepage by switching **Feature on homepage** on.
 - **Clinical sign-off:** in **Review & sources**, choose a reviewer, a review date and at least one reference. Publishing is blocked until these are filled in. You can sign off only as a person marked **Can sign off clinical content** under *Authors & reviewers*, so open your own profile first and complete it (name, MPharm, GPhC number).
@@ -71,8 +71,10 @@ Then go to **Deployments**, click **⋯** on the latest deployment, and choose *
 
 1. In Vercel, add `SANITY_REVALIDATE_SECRET` with any long random text, then redeploy.
 2. In **sanity.io/manage → API → Webhooks → Create webhook**:
-   - **URL:** `https://your-site/api/revalidate`
+   - **URL:** `https://unicusdna-health.vercel.app/api/revalidate` (change to the custom domain in Stage 6)
+   - **Dataset:** production
    - **Trigger on:** Create, Update, Delete
+   - **HTTP method:** POST
    - **Secret:** the same text as in step 1
 
 ## Stage 5: security (do these once)
