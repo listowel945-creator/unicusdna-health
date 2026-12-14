@@ -75,9 +75,13 @@ Then go to **Deployments**, click **⋯** on the latest deployment, and choose *
    - **Trigger on:** Create, Update, Delete
    - **Secret:** the same text as in step 1
 
-## Optional: two-step login for admin
+## Stage 5: security (do these once)
 
-In **Supabase → Authentication → Sign In / Providers**, enable **Multi-Factor Authentication (TOTP)**. A screen to enrol your authenticator app is planned for the security pass in Stage 5.
+1. **Run the security update.** In Supabase → **SQL Editor → New query**, paste the whole of `supabase/migrations/0002_security.sql` and click **Run**. It makes the database insist on your authenticator code, hides commenters' emails from the website's API, and caps how fast each form can be filled in. Safe to run more than once.
+2. **Turn off public sign-ups.** In Supabase → **Authentication → Sign In / Providers**, switch **Allow new users to sign up** off. Only you need an account; this stops strangers creating one.
+3. **Delete old setup keys.** In Vercel → **Settings → Environment Variables**, delete `SUPABASE_DB_URL`, `SUPABASE_DB_PASSWORD` and `ADMIN_EMAIL` if they are still there, then redeploy. The one-off setup page they powered has been removed.
+4. **Switch on two-step sign-in.** Sign in at `/admin`, open **Security**, press **Set up authenticator app**, scan the QR code with Google Authenticator, Microsoft Authenticator or 1Password, and type the 6-digit code. From then on, sign-in asks for a code after your password.
+   - **Lost your phone?** In Supabase → **Authentication → Users**, open your user, remove the authenticator factor, then sign in with your password and set it up again.
 
 ## Stage 4: engagement features
 

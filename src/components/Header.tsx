@@ -28,7 +28,7 @@ export function Header() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+                  className={`inline-block rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                     isActive(item.href) ? "bg-white/10 text-pulse" : "text-white/80 hover:text-white"
                   }`}
                   aria-current={isActive(item.href) ? "page" : undefined}

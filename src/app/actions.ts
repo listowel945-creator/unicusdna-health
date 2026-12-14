@@ -3,6 +3,7 @@
 import { createPublicClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { categories } from "@/content/categories";
+import { allow, TOO_MANY } from "@/lib/rate-limit";
 
 export type FormState = { ok: boolean; message: string } | null;
 
@@ -11,6 +12,7 @@ const looksLikeContactDetails = (s: string) => /(\+?\d[\d\s-]{8,}\d)|([\w.+-]+@[
 
 export async function submitQuestion(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, "website")) return { ok: true, message: "Thank you." }; // spam trap
+  if (!(await allow("question", 5, 10 * 60_000))) return { ok: false, message: TOO_MANY };
   const category = str(fd, "category");
   const question = str(fd, "question");
   const age = str(fd, "age_range");
@@ -27,6 +29,7 @@ export async function submitQuestion(_prev: FormState, fd: FormData): Promise<Fo
 
 export async function submitContact(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, "website")) return { ok: true, message: "Thanks." };
+  if (!(await allow("contact", 5, 10 * 60_000))) return { ok: false, message: TOO_MANY };
   const name = str(fd, "name");
   const email = str(fd, "email");
   const reason = str(fd, "reason") || "General enquiry";
@@ -43,6 +46,7 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
 
 export async function submitComment(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, "website")) return { ok: true, message: "Thanks." };
+  if (!(await allow("comment", 8, 10 * 60_000))) return { ok: false, message: TOO_MANY };
   const slug = str(fd, "slug");
   const name = str(fd, "display_name");
   const email = str(fd, "email");
@@ -59,6 +63,7 @@ export async function submitComment(_prev: FormState, fd: FormData): Promise<For
 
 export async function subscribe(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, "website")) return { ok: true, message: "Thanks!" };
+  if (!(await allow("subscribe", 5, 10 * 60_000))) return { ok: false, message: TOO_MANY };
   const email = str(fd, "email").toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { ok: false, message: "Please enter a valid email address." };
   if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: sign-ups aren't stored yet.)" };
@@ -70,5 +75,6 @@ export async function subscribe(_prev: FormState, fd: FormData): Promise<FormSta
 
 export async function recordView(path: string) {
   if (!supabaseConfigured || typeof path !== "string" || !path.startsWith("/") || path.startsWith("/admin") || path.startsWith("/studio")) return;
+  if (!(await allow("view", 60, 60_000))) return;
   await createPublicClient().rpc("record_view", { p_path: path.slice(0, 200) });
 }

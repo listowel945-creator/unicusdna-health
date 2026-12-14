@@ -7,6 +7,7 @@ const links = [
   ["/admin/comments", "Comments"],
   ["/admin/messages", "Messages"],
   ["/admin/subscribers", "Subscribers"],
+  ["/admin/security", "Security"],
   ["/studio", "Content editor ↗"],
   ["/", "View site ↗"],
 ];

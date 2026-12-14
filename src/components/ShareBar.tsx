@@ -44,7 +44,7 @@ export function ShareBar({ title, slug }: { title: string; slug: string }) {
           target="_blank"
           rel="noopener noreferrer"
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold ${
-            l.primary ? "bg-[#128C7E] text-white hover:bg-[#0e7a6e]" : "border border-slate-300 bg-white hover:border-helix hover:text-helix"
+            l.primary ? "bg-[#075E54] text-white hover:bg-[#054a42]" : "border border-slate-300 bg-white hover:border-helix hover:text-helix"
           }`}
         >
           {l.primary && <MessageCircle className="h-4 w-4" aria-hidden="true" />}
