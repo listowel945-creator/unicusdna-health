@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { createAuthClient } from "@/lib/supabase/server";
-import { supabaseConfigured } from "@/lib/supabase/env";
+import { supabaseConfigured, supabaseUrl } from "@/lib/supabase/env";
 import { requireAdmin } from "@/lib/admin";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
 import { toPortableText } from "@/lib/portable";
@@ -15,10 +15,16 @@ export type LoginState = { error: string } | null;
 export async function signIn(_prev: LoginState, fd: FormData): Promise<LoginState> {
   if (!supabaseConfigured) return { error: "The database isn't connected yet. Follow SETUP.md to add your Supabase keys." };
   const supabase = await createAuthClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email") ?? ""), password: String(fd.get("password") ?? "") });
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const { error } = await supabase.auth.signInWithPassword({ email, password: String(fd.get("password") ?? "") });
   if (error) {
-    if (/confirm/i.test(error.message)) return { error: "This account hasn't been confirmed. In Supabase → Authentication → Users, open the user and confirm it (or recreate it with 'Auto confirm user' ticked)." };
-    return { error: "Email or password is incorrect. Check the user exists in Supabase → Authentication → Users." };
+    // Name the Supabase project the site is connected to, so a mismatch is easy to spot.
+    const project = supabaseUrl.match(/^https:\/\/([a-z0-9]+)\./)?.[1] ?? supabaseUrl;
+    const where = ` (site is connected to Supabase project ${project}; database said: "${error.message}")`;
+    if (/confirm/i.test(error.message)) return { error: "This account hasn't been confirmed. In Supabase → Authentication → Users, open the user and confirm it (or recreate it with 'Auto confirm user' ticked)." + where };
+    if (/api key|apikey|jwt|unauthori[sz]ed/i.test(error.message)) return { error: "The site's Supabase key is wrong. In Vercel, set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY) to the key from this project's Supabase → Project Settings → API Keys, then redeploy." + where };
+    if (/invalid login credentials/i.test(error.message)) return { error: "Email or password is incorrect. Check the user exists in Supabase → Authentication → Users." + where };
+    return { error: "Sign-in failed" + where };
   }
   redirect("/admin");
 }
