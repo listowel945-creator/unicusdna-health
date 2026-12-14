@@ -8,7 +8,7 @@ export const video = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
-    defineField({ name: "youtubeUrl", title: "YouTube link", type: "url", description: "Paste the YouTube or YouTube Shorts link." }),
+    defineField({ name: "youtubeUrl", title: "YouTube link", type: "url", description: "Paste the YouTube or YouTube Shorts link. Without it the video shows as \"Coming soon\" on the site." }),
     defineField({ name: "summary", type: "string" }),
     defineField({ name: "category", type: "string", options: { list: categoryOptions }, validation: (r) => r.required() }),
     defineField({ name: "durationSeconds", title: "Length (seconds)", type: "number", initialValue: 60 }),
