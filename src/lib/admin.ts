@@ -10,6 +10,10 @@ export async function requireAdmin() {
   const { data } = await supabase.auth.getUser();
   const email = data.user?.email;
   if (!email) redirect("/admin/login");
+  // Two-step sign-in: if this account has an authenticator app set up, the
+  // 6-digit code must be entered before anything else (the database checks this too).
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/admin/login/verify");
   // Same check the database's security rules use (case-insensitive email match).
   const { data: isAdmin, error } = await supabase.rpc("is_admin");
   if (isAdmin !== true) {
@@ -18,5 +22,5 @@ export async function requireAdmin() {
     if (error) params.set("detail", `${error.code ?? ""} ${error.message}`.trim().slice(0, 200));
     redirect(`/admin/login?${params}`);
   }
-  return { supabase, email };
+  return { supabase, email, mfaOn: aal?.currentLevel === "aal2" };
 }

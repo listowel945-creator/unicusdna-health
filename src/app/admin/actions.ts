@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { createAuthClient } from "@/lib/supabase/server";
-import { supabaseConfigured, supabaseUrl } from "@/lib/supabase/env";
+import { supabaseConfigured } from "@/lib/supabase/env";
+import { allow } from "@/lib/rate-limit";
 import { requireAdmin } from "@/lib/admin";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
 import { toPortableText } from "@/lib/portable";
@@ -14,19 +15,75 @@ export type LoginState = { error: string } | null;
 
 export async function signIn(_prev: LoginState, fd: FormData): Promise<LoginState> {
   if (!supabaseConfigured) return { error: "The database isn't connected yet. Follow SETUP.md to add your Supabase keys." };
+  if (!(await allow("sign-in", 10, 15 * 60_000))) return { error: "Too many sign-in attempts. Please wait 15 minutes and try again." };
   const supabase = await createAuthClient();
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const { error } = await supabase.auth.signInWithPassword({ email, password: String(fd.get("password") ?? "") });
   if (error) {
-    // Name the Supabase project the site is connected to, so a mismatch is easy to spot.
-    const project = supabaseUrl.match(/^https:\/\/([a-z0-9]+)\./)?.[1] ?? supabaseUrl;
-    const where = ` (site is connected to Supabase project ${project}; database said: "${error.message}")`;
-    if (/confirm/i.test(error.message)) return { error: "This account hasn't been confirmed. In Supabase → Authentication → Users, open the user and confirm it (or recreate it with 'Auto confirm user' ticked)." + where };
-    if (/api key|apikey|jwt|unauthori[sz]ed/i.test(error.message)) return { error: "The site's Supabase key is wrong. In Vercel, set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY) to the key from this project's Supabase → Project Settings → API Keys, then redeploy." + where };
-    if (/invalid login credentials/i.test(error.message)) return { error: "Email or password is incorrect. Check the user exists in Supabase → Authentication → Users." + where };
-    return { error: "Sign-in failed" + where };
+    if (/confirm/i.test(error.message)) return { error: "This account hasn't been confirmed. In Supabase → Authentication → Users, open the user and confirm it." };
+    if (/invalid login credentials/i.test(error.message)) return { error: "Email or password is incorrect." };
+    if (/rate|too many/i.test(error.message)) return { error: "Too many sign-in attempts. Please wait a few minutes and try again." };
+    return { error: `Sign-in failed (${error.message}).` };
   }
+  // /admin asks for the authenticator code next, if two-step sign-in is set up.
   redirect("/admin");
+}
+
+const CODE = /^\d{6}$/;
+const codeFrom = (fd: FormData) => String(fd.get("code") ?? "").replace(/\s/g, "");
+
+/** Second step of sign-in: the 6-digit code from the authenticator app. */
+export async function verifyCode(_prev: LoginState, fd: FormData): Promise<LoginState> {
+  if (!(await allow("mfa-verify", 10, 10 * 60_000))) return { error: "Too many attempts. Please wait 10 minutes and try again." };
+  const code = codeFrom(fd);
+  if (!CODE.test(code)) return { error: "Enter the 6-digit code from your authenticator app." };
+  const supabase = await createAuthClient();
+  const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
+  const factor = factors?.totp[0];
+  if (listError || !factor) redirect("/admin/login");
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  if (error) return { error: "That code didn't work. Codes change every 30 seconds, so try the newest one." };
+  redirect("/admin");
+}
+
+export type EnrolState = { factorId?: string; qr?: string; secret?: string; error?: string; done?: boolean } | null;
+
+/** One form drives set-up: the first press makes a QR code, the second checks the code. */
+export async function enrolStep(prev: EnrolState, fd: FormData): Promise<EnrolState> {
+  return fd.has("code") && prev?.factorId ? confirmEnrol(prev, fd) : startEnrol();
+}
+
+/** Starts setting up an authenticator app: returns a QR code to scan. */
+async function startEnrol(): Promise<EnrolState> {
+  const { supabase } = await requireAdmin();
+  // Clear any half-finished set-up so a fresh QR code can be made.
+  const { data: existing } = await supabase.auth.mfa.listFactors();
+  for (const f of existing?.all ?? []) if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Authenticator ${new Date().toISOString().slice(0, 16)}`, issuer: "UnicusDNA admin" });
+  if (error || !data) return { error: `Couldn't start set-up (${error?.message ?? "no data"}). In Supabase → Authentication → Multi-Factor, check that "Authenticator app (TOTP)" is enabled.` };
+  return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+}
+
+/** Finishes set-up: checks the first code from the app, which switches two-step sign-in on. */
+async function confirmEnrol(prev: EnrolState, fd: FormData): Promise<EnrolState> {
+  const factorId = prev?.factorId;
+  if (!factorId) return startEnrol();
+  const { supabase } = await requireAdmin();
+  const code = codeFrom(fd);
+  if (!CODE.test(code)) return { ...prev, error: "Enter the 6-digit code shown in your authenticator app." };
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
+  if (error) return { ...prev, error: "That code didn't work. Check the time on your phone is set automatically, then try the newest code." };
+  revalidatePath("/admin/security");
+  return { done: true, error: "" };
+}
+
+/** Turns two-step sign-in off (only possible after entering a code this session). */
+export async function removeFactor(fd: FormData) {
+  const { supabase, mfaOn } = await requireAdmin();
+  if (!mfaOn) return;
+  await supabase.auth.mfa.unenroll({ factorId: String(fd.get("factorId")) });
+  revalidatePath("/admin/security");
+  redirect("/admin/security?removed=1");
 }
 
 export async function signOut() {

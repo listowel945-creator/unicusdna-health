@@ -13,7 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-mono text-xs uppercase tracking-widest text-pulse">Admin</span>
         </div>
       </header>
-      <div className="mx-auto max-w-6xl px-4 py-8">{children}</div>
+      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     </div>
   );
 }

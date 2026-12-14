@@ -9,7 +9,7 @@ export default function CommentsPage() {
 
 async function Comments() {
   const { supabase, email } = await requireAdmin();
-  const { data } = await supabase.from("comments").select("*").eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+  const { data } = await supabase.from("comments").select("id, created_at, content_slug, display_name, body, status").eq("status", "pending").order("created_at", { ascending: true }).limit(100);
   return (
     <>
       <AdminNav email={email} />
