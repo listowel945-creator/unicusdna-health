@@ -41,6 +41,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
       <h1 className="text-3xl font-extrabold">Overview</h1>
       {!mfaOn && <p className="mt-4 rounded-xl bg-amber-50 p-4">Protect this dashboard: <Link href="/admin/security" className="font-bold text-helix underline">switch on two-step sign-in</Link>. It takes two minutes with an authenticator app.</p>}
       {params.import === "done" && <p className="mt-4 rounded-xl bg-emerald-50 p-4 font-semibold text-fact">Starter content imported. Open the content editor to review and sign it off.</p>}
+      {params.import === "error" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4">Import failed. Sanity said: <code className="break-all">{String(params.detail ?? "unknown error")}</code>. Check that <code>SANITY_API_WRITE_TOKEN</code> in Vercel is an <strong>Editor</strong> token for project vtm6pz0b.</p>}
       {params.import === "missing-token" && <p className="mt-4 rounded-xl bg-amber-50 p-4">Add <code>SANITY_API_WRITE_TOKEN</code> in Vercel first (see SETUP.md), redeploy, then try again.</p>}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
