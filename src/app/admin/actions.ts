@@ -154,7 +154,13 @@ export async function importStarterContent(): Promise<void> {
   for (const q of sample.qanda) {
     tx.createIfNotExists({ _id: `qanda-${q.slug}`, _type: "qanda", question: q.question, slug: { _type: "slug", current: q.slug }, askedBy: q.askedBy, answer: q.answer, category: q.category });
   }
-  await tx.commit();
+  try {
+    await tx.commit();
+  } catch (e) {
+    // Show Sanity's own message (for example a token without write access) instead of a blank error page.
+    const detail = (e instanceof Error ? e.message : String(e)).slice(0, 300);
+    redirect(`/admin?${new URLSearchParams({ import: "error", detail })}`);
+  }
   revalidateTag("cms", "max");
   redirect("/admin?import=done");
 }
