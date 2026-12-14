@@ -3,8 +3,9 @@ import { categories } from "../../content/categories";
 
 export const categoryOptions = categories.map((c) => ({ title: c.name, value: c.slug }));
 
-export const reference = defineType({
-  name: "reference",
+/** A cited source. Named "sourceReference" because "reference" is reserved by Sanity. */
+export const sourceReference = defineType({
+  name: "sourceReference",
   title: "Reference",
   type: "object",
   fields: [

@@ -127,7 +127,7 @@ export async function importStarterContent(): Promise<void> {
   const personId = (id: string) => `person-${id}`;
   const ref = (id: string) => ({ _type: "reference", _ref: personId(id) });
   const k = () => Math.random().toString(36).slice(2, 10);
-  const refs = (list: { label: string; url: string }[]) => list.map((r) => ({ _type: "reference", _key: k(), ...r }));
+  const refs = (list: { label: string; url: string }[]) => list.map((r) => ({ _type: "sourceReference", _key: k(), ...r }));
 
   for (const p of sample.people) {
     tx.createIfNotExists({ _id: personId(p.id), _type: "person", name: p.name, slug: { _type: "slug", current: p.id }, credentials: p.credentials, role: p.role, registration: p.registration, bio: p.bio, canReview: !!p.canReview, featured: !!p.featured });
