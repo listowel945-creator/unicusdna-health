@@ -26,7 +26,7 @@ export const myth = defineType({
     defineField({ name: "verdict", type: "string", options: { list: [{ title: "Myth", value: "myth" }, { title: "Fact", value: "fact" }, { title: "Partly true", value: "partly-true" }], layout: "radio" }, validation: (r) => r.required() }),
     defineField({ name: "explanation", type: "text", rows: 4, validation: (r) => r.required() }),
     defineField({ name: "category", type: "string", options: { list: categoryOptions }, validation: (r) => r.required() }),
-    defineField({ name: "references", type: "array", of: [{ type: "reference" }], validation: (r) => r.required().min(1) }),
+    defineField({ name: "references", type: "array", of: [{ type: "sourceReference" }], validation: (r) => r.required().min(1) }),
     defineField({ name: "publishedAt", type: "datetime", initialValue: () => new Date().toISOString() }),
   ],
   preview: { select: { title: "claim", subtitle: "verdict" } },
@@ -48,7 +48,7 @@ export const medicineGuide = defineType({
     defineField({ name: "seekHelp", title: "Get help if", type: "array", of: [{ type: "string" }] }),
     defineField({ name: "author", type: "reference", to: [{ type: "person" }] }),
     defineField({ name: "review", type: "review" }),
-    defineField({ name: "references", type: "array", of: [{ type: "reference" }] }),
+    defineField({ name: "references", type: "array", of: [{ type: "sourceReference" }] }),
   ],
 });
 

@@ -22,7 +22,7 @@ export const article = defineType({
     defineField({ name: "isClinical", title: "Clinical content", type: "boolean", group: "safety", initialValue: true, description: "Clinical content must have a reviewer, a review date and references before it can be published." }),
     defineField({ name: "author", type: "reference", to: [{ type: "person" }], group: "safety", validation: (r) => r.required() }),
     defineField({ name: "review", type: "review", group: "safety" }),
-    defineField({ name: "references", type: "array", of: [{ type: "reference" }], group: "safety" }),
+    defineField({ name: "references", type: "array", of: [{ type: "sourceReference" }], group: "safety" }),
     defineField({ name: "publishedAt", title: "Publish date", type: "datetime", group: "publishing", description: "Set a future date to schedule: the article appears automatically after this time.", initialValue: () => new Date().toISOString(), validation: (r) => r.required() }),
     defineField({ name: "featured", title: "Feature on homepage", type: "boolean", group: "publishing", initialValue: false }),
     defineField({ name: "trending", title: "Show in trending", type: "boolean", group: "publishing", initialValue: false }),
