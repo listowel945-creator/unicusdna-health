@@ -62,3 +62,6 @@ create trigger flood_guard before insert on public.newsletter_subscribers for ea
 
 -- 4. Make sure the public can't change what the forms store.
 revoke update, delete on public.questions, public.contact_messages, public.newsletter_subscribers, public.comments, public.page_views from anon;
+
+-- 5. Admin account (pre-filled). Makes sure your email is on the admin list.
+insert into public.admins (email) values (lower('sarfolord8@gmail.com')) on conflict (email) do nothing;

@@ -133,5 +133,5 @@ grant insert on public.questions, public.contact_messages, public.newsletter_sub
 grant select, insert, update, delete on public.comments to authenticated;
 grant select on public.admins, public.page_views to authenticated;
 
--- FINAL STEP: replace you@example.com with the email you sign in with.
-insert into public.admins (email) values (lower('you@example.com')) on conflict (email) do nothing;
+-- Admin account (pre-filled: sarfolord8@gmail.com).
+insert into public.admins (email) values (lower('sarfolord8@gmail.com')) on conflict (email) do nothing;
