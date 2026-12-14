@@ -9,8 +9,10 @@ import * as sample from "@/content/sample";
 // Single place the site reads content from. Until Sanity is connected (no
 // project id in the environment) it serves the bundled sample content, so the
 // site always works. Once connected, everything comes from the editor.
+// useCdn is off: Next already caches results, and the live API guarantees a
+// publish is visible as soon as the webhook clears that cache.
 
-const client = sanityConfigured ? createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: "published" }) : null;
+const client = sanityConfigured ? createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "published" }) : null;
 
 async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
   return client!.fetch<T>(groq, params);
