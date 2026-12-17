@@ -1,9 +1,11 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { categories } from "@/content/categories";
 import { allow, TOO_MANY } from "@/lib/rate-limit";
+import { getPracticeNote } from "@/lib/cms";
 
 export type FormState = { ok: boolean; message: string } | null;
 
@@ -59,6 +61,47 @@ export async function submitComment(_prev: FormState, fd: FormData): Promise<For
   const { error } = await createPublicClient().from("comments").insert({ content_slug: slug, display_name: name, email, body });
   if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
   return { ok: true, message: "Thanks! Your comment will appear once a moderator has checked it." };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A comment or reply on a practice note. These go live at once; the owner reviews afterwards. */
+export async function submitDiscussionComment(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (str(fd, "website")) return { ok: true, message: "Thanks." };
+  if (!(await allow("comment", 8, 10 * 60_000))) return { ok: false, message: TOO_MANY };
+  const slug = str(fd, "slug");
+  const parentId = str(fd, "parent_id") || null;
+  const name = str(fd, "display_name");
+  const email = str(fd, "email");
+  const body = str(fd, "body");
+  if (!/^[a-z0-9-]{1,120}$/.test(slug) || (parentId && !UUID.test(parentId))) return { ok: false, message: "Something went wrong. Please refresh and try again." };
+  if (name.length < 2 || name.length > 60) return { ok: false, message: "Please add a display name (2 to 60 characters)." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Please add a valid email address. It is never shown." };
+  if (body.length < 2 || body.length > 2000) return { ok: false, message: "Please write a comment of up to 2,000 characters." };
+  if (looksLikeContactDetails(body)) return { ok: false, message: "Please remove phone numbers or email addresses. This keeps you and others safe." };
+  if (fd.get("confirm") !== "on") return { ok: false, message: "Please tick the box to confirm your comment doesn't identify anyone." };
+  if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: comments aren't stored yet.)" };
+  const note = await getPracticeNote(slug);
+  if (!note || !note.discussionOpen) return { ok: false, message: "Comments are closed on this note." };
+  const key = `note-${slug}`;
+  const { error } = await createPublicClient().from("comments").insert({ content_slug: key, parent_id: parentId, display_name: name, email, body, status: "approved" });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
+  revalidateTag(`comments:${key}`, { expire: 0 });
+  return { ok: true, message: "Thanks! Your comment is now live." };
+}
+
+/** Flags a comment for the owner. Three reports hide it until reviewed. */
+export async function reportComment(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await allow("report", 10, 10 * 60_000))) return { ok: false, message: TOO_MANY };
+  const id = str(fd, "id");
+  const slug = str(fd, "slug");
+  const reason = str(fd, "reason").slice(0, 300) || "No reason given";
+  if (!UUID.test(id) || !/^[a-z0-9-]{1,120}$/.test(slug)) return { ok: false, message: "Something went wrong." };
+  if (!supabaseConfigured) return { ok: true, message: "Thanks, reported. (Preview mode)" };
+  const { error } = await createPublicClient().rpc("report_comment", { p_id: id, p_reason: reason });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
+  revalidateTag(`comments:note-${slug}`, { expire: 0 });
+  return { ok: true, message: "Thanks, the pharmacist has been told and will review it." };
 }
 
 export async function subscribe(_prev: FormState, fd: FormData): Promise<FormState> {

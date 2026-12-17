@@ -103,10 +103,31 @@ export async function setQuestionStatus(fd: FormData) {
 
 export async function setCommentStatus(fd: FormData) {
   const { supabase } = await requireAdmin();
+  const id = String(fd.get("id"));
   const status = String(fd.get("status"));
-  if (status === "delete") await supabase.from("comments").delete().eq("id", String(fd.get("id")));
-  else if (["approved", "rejected", "pending"].includes(status)) await supabase.from("comments").update({ status }).eq("id", String(fd.get("id")));
+  if (status === "delete") await supabase.from("comments").delete().eq("id", id);
+  else if (status === "approved") {
+    // Approving (or keeping) a comment also clears any reports against it.
+    await supabase.from("comments").update({ status, report_count: 0 }).eq("id", id);
+    await supabase.from("comment_reports").delete().eq("comment_id", id);
+  } else if (["rejected", "pending"].includes(status)) await supabase.from("comments").update({ status }).eq("id", id);
   revalidateTag("comments", "max");
+  revalidatePath("/admin/comments");
+}
+
+/** The owner's reply in a practice-note discussion: shown at once with an author badge. */
+export async function replyAsAuthor(fd: FormData) {
+  const { supabase, email } = await requireAdmin();
+  const parentId = String(fd.get("parent_id") ?? "");
+  const slug = String(fd.get("content_slug") ?? "");
+  const body = String(fd.get("body") ?? "").trim();
+  const name = String(fd.get("display_name") ?? "").trim() || "UnicusDNA Pharmacist";
+  if (!slug.startsWith("note-") || body.length < 2 || body.length > 2000 || name.length > 60) return;
+  const { error } = await supabase.from("comments").insert({
+    content_slug: slug, parent_id: parentId || null, display_name: name, email, body, status: "approved", is_author: true,
+  });
+  if (error) redirect(`/admin/comments?${new URLSearchParams({ error: error.message.slice(0, 200) })}`);
+  revalidateTag(`comments:${slug}`, { expire: 0 });
   revalidatePath("/admin/comments");
 }
 

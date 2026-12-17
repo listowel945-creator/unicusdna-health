@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
 import { fromPortableText } from "./portable";
-import type { Article, MedicineGuide, Myth, Person, QAndA, Video } from "@/content/types";
+import type { Article, MedicineGuide, Myth, Person, PracticeNote, QAndA, Video } from "@/content/types";
 import * as sample from "@/content/sample";
 
 // Single place the site reads content from. Until Sanity is connected (no
@@ -96,6 +96,24 @@ export async function getPeople(): Promise<Person[]> {
   cacheTag("cms");
   if (!client) return sample.people;
   return query<Person[]>(`*[_type == "person" && ${visible}] | order(name asc) {${personFields}}`);
+}
+
+type RawNote = Omit<PracticeNote, "body" | "publishedAt"> & { body: Parameters<typeof fromPortableText>[0]; publishedAt: string };
+
+export async function getPracticeNotes(): Promise<PracticeNote[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("cms");
+  if (!client) return sample.practiceNotes;
+  const rows = await query<RawNote[]>(`*[_type == "practiceNote" && ${visible}] | order(publishedAt desc) {
+    "slug": slug.current, title, summary, category, "setting": coalesce(setting, null), body, "keyLearning": coalesce(keyLearning, ""),
+    "author": author->{${personFields}}, "discussionOpen": coalesce(discussionOpen, true), publishedAt
+  }`);
+  return rows.map((n) => ({ ...n, publishedAt: n.publishedAt?.slice(0, 10), body: fromPortableText(n.body) }));
+}
+
+export async function getPracticeNote(slug: string): Promise<PracticeNote | undefined> {
+  return (await getPracticeNotes()).find((n) => n.slug === slug);
 }
 
 export function youtubeIdFrom(url?: string | null): string | null {

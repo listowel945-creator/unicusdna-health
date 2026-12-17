@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Info } from "lucide-react";
 import { Container, SampleNotice } from "@/components/ui";
 import { ArticleCard, CoverArt } from "@/components/ArticleCard";
 import { MedicalDisclaimer, ReviewBox } from "@/components/ReviewBox";
@@ -10,7 +9,7 @@ import { Comments } from "@/components/Comments";
 import { ArticleJsonLd } from "@/components/JsonLd";
 import { getArticle, getArticles } from "@/lib/cms";
 import { getCategory } from "@/content/categories";
-import type { Block } from "@/content/types";
+import { BlockView } from "@/components/BlockView";
 
 export async function generateStaticParams() {
   const all = await getArticles();
@@ -22,24 +21,6 @@ export async function generateMetadata({ params }: PageProps<"/articles/[slug]">
   const a = await getArticle(slug);
   if (!a) return {};
   return { title: a.title, description: a.summary, openGraph: { title: a.title, description: a.summary, type: "article" } };
-}
-
-function BlockView({ block }: { block: Block }) {
-  switch (block.type) {
-    case "h2":
-      return <h2 className="mt-10 font-sans text-2xl font-extrabold tracking-tight">{block.text}</h2>;
-    case "ul":
-      return <ul className="list-disc space-y-2 pl-6 marker:text-helix">{block.items.map((i) => <li key={i}>{i}</li>)}</ul>;
-    case "callout":
-      return (
-        <div className={`flex gap-3 rounded-2xl border p-5 font-sans text-base ${block.tone === "warning" ? "border-amber-300 bg-amber-50" : "border-helix/30 bg-helix-50"}`}>
-          {block.tone === "warning" ? <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" /> : <Info className="mt-0.5 h-5 w-5 shrink-0 text-helix" aria-hidden="true" />}
-          <p>{block.text}</p>
-        </div>
-      );
-    default:
-      return <p>{block.text}</p>;
-  }
 }
 
 export default async function ArticlePage({ params }: PageProps<"/articles/[slug]">) {

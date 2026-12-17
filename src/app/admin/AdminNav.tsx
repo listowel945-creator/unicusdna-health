@@ -4,7 +4,7 @@ import { signOut } from "./actions";
 const links = [
   ["/admin", "Overview"],
   ["/admin/questions", "Questions"],
-  ["/admin/comments", "Comments"],
+  ["/admin/comments", "Comments & discussions"],
   ["/admin/messages", "Messages"],
   ["/admin/subscribers", "Subscribers"],
   ["/admin/library", "Reference library"],

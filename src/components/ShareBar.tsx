@@ -9,7 +9,7 @@ export function readBookmarks(): string[] {
   try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; }
 }
 
-export function ShareBar({ title, slug }: { title: string; slug: string }) {
+export function ShareBar({ title, slug, saveable = true }: { title: string; slug: string; saveable?: boolean }) {
   const [url, setUrl] = useState("");
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -58,7 +58,7 @@ export function ShareBar({ title, slug }: { title: string; slug: string }) {
       >
         <Link2 className="h-4 w-4" aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
       </button>
-      <button
+      {saveable && <button
         type="button"
         onClick={toggleSave}
         aria-pressed={saved}
@@ -66,7 +66,7 @@ export function ShareBar({ title, slug }: { title: string; slug: string }) {
       >
         {saved ? <BookmarkCheck className="h-4 w-4 text-helix" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
         {saved ? "Saved" : "Save"}
-      </button>
+      </button>}
     </div>
   );
 }
