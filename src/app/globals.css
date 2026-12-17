@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Dark mode is class-based: <html class="dark">, set before paint by the
+   theme script in app/layout.tsx (saved choice, else the system setting). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* unicusdna brand tokens
    Contrast rules (WCAG AA):
    - helix (violet) text only on light backgrounds; buttons = white text on helix
@@ -23,13 +27,120 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
+/* Reading-page colours. Brand areas (header, heroes, footer) stay navy in both themes. */
+:root {
+  --page: var(--color-cloud);
+  --page-fg: var(--color-ink);
+  --surface: #FFFFFF;
+  color-scheme: light;
+}
+
+/* Dark reading palette (all text pairs checked to WCAG AA, 4.5:1 or better):
+   page #0F1530, cards #161D3F, body text #F8FAFC (16.9:1 on cards),
+   muted text #B8BFDA (9.9:1), links/violet text #B79CFF (7.1:1).
+   Violet #7C3AED stays for button fills (white text 5.7:1), never for text on navy. */
+.dark {
+  color-scheme: dark;
+  --page: #0F1530;
+  --page-fg: #F8FAFC;
+  --surface: #161D3F;
+
+  --color-cloud: #0F1530;
+  --color-helix: #B79CFF;
+  --color-helix-50: #251E52;
+  --color-myth: #FDA29B;
+  --color-fact: #75E0A7;
+
+  --color-slate-50: #131A3A;
+  --color-slate-100: #1C2448;
+  --color-slate-200: #2A3360;
+  --color-slate-300: #3A4475;
+  --color-slate-400: #9AA3C7;
+  --color-slate-500: #A9B1D0;
+  --color-slate-600: #B8BFDA;
+  --color-slate-700: #CBD1E6;
+  --color-slate-800: #E2E6F3;
+  --color-slate-900: #F1F3FA;
+
+  /* Topic and callout tints: dark wash of each hue, light text on top. */
+  --color-red-50: #392340;
+  --color-red-100: #462640;
+  --color-red-200: #6D2D41;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fecaca;
+  --color-amber-50: #3A3237;
+  --color-amber-100: #473934;
+  --color-amber-200: #6F512A;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fde68a;
+  --color-emerald-50: #15364A;
+  --color-emerald-100: #153F4E;
+  --color-emerald-200: #145B59;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #a7f3d0;
+  --color-violet-50: #29275C;
+  --color-violet-100: #302B67;
+  --color-violet-200: #453688;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-violet-900: #ddd6fe;
+  --color-teal-50: #16364F;
+  --color-teal-100: #163F56;
+  --color-teal-200: #155B68;
+  --color-teal-700: #5eead4;
+  --color-teal-800: #99f6e4;
+  --color-teal-900: #99f6e4;
+  --color-sky-50: #15335A;
+  --color-sky-100: #143B64;
+  --color-sky-200: #135383;
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #bae6fd;
+  --color-sky-900: #bae6fd;
+  --color-rose-50: #3A2244;
+  --color-rose-100: #472446;
+  --color-rose-200: #6F2B4B;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #fecdd3;
+  --color-purple-50: #2D265C;
+  --color-purple-100: #362967;
+  --color-purple-200: #503389;
+  --color-purple-700: #d8b4fe;
+  --color-purple-800: #e9d5ff;
+  --color-purple-900: #e9d5ff;
+  --color-indigo-50: #22295B;
+  --color-indigo-100: #272D66;
+  --color-indigo-200: #353A86;
+  --color-indigo-700: #a5b4fc;
+  --color-indigo-800: #c7d2fe;
+  --color-indigo-900: #c7d2fe;
+  --color-cyan-50: #133557;
+  --color-cyan-100: #123F60;
+  --color-cyan-200: #105A7B;
+  --color-cyan-700: #67e8f9;
+  --color-cyan-800: #a5f3fc;
+  --color-cyan-900: #a5f3fc;
+}
+
+/* Colour roles that can't flip through a variable alone. */
+.dark .bg-white,
+.dark .hover\:bg-white:hover { background-color: var(--surface); }
+.dark .text-ink:not(.bg-glow) { color: var(--page-fg); }
+.dark .bg-helix { background-color: #7C3AED; }
+.dark .hover\:bg-helix-600:hover { background-color: #6D28D9; }
+.dark .bg-myth { background-color: #B42318; }
+.dark .bg-fact { background-color: #067647; }
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-cloud);
-  color: var(--color-ink);
+  background: var(--page);
+  color: var(--page-fg);
 }
 
 .helix-gradient {

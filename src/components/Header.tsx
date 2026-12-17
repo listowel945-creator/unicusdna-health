@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { mainNav } from "@/lib/site";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -13,7 +14,7 @@ export function Header() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/80">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded focus:bg-glow focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
       </a>
@@ -44,6 +45,7 @@ export function Header() {
           <Link href="/search" aria-label="Search" className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white">
             <Search className="h-5 w-5" />
           </Link>
+          <ThemeToggle />
           <Link href="/contact" className="hidden rounded-full bg-glow px-4 py-2 text-sm font-bold text-ink hover:brightness-105 sm:inline-block">
             Contact
           </Link>
