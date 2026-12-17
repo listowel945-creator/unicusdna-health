@@ -9,13 +9,12 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/library/[id]/fil
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Not found", { status: 404 });
   const supabase = createPublicClient();
-  const { data: item } = await supabase.from("reference_items").select("visibility, file_name").eq("id", id).eq("visibility", "public").maybeSingle();
-  if (!item) return new NextResponse("This file isn't available for download.", { status: 404 });
-  // The public key can't see file paths, so look the path up through the storage listing rules instead.
-  const { data: path } = await supabase.rpc("public_reference_file_path", { item: id });
-  if (!path) return new NextResponse("This file isn't available for download.", { status: 404 });
+  // Returns the file only for items marked "public with download"; the public key can't read file names or paths directly.
+  const { data: rows } = await supabase.rpc("public_reference_file", { item: id });
+  const item = (rows as { file_path: string; file_name: string | null }[] | null)?.[0];
+  if (!item?.file_path) return new NextResponse("This file isn't available for download.", { status: 404 });
   const download = req.nextUrl.searchParams.has("download");
-  const { data, error } = await supabase.storage.from(LIBRARY_BUCKET).createSignedUrl(path as string, 300, { download: download ? item.file_name : false });
+  const { data, error } = await supabase.storage.from(LIBRARY_BUCKET).createSignedUrl(item.file_path, 300, { download: download ? item.file_name || true : false });
   if (error || !data) return new NextResponse("This file isn't available right now.", { status: 500 });
   return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "no-store" } });
 }

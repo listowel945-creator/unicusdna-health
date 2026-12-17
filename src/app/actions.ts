@@ -2,9 +2,10 @@
 
 import { revalidateTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
+import { createServiceClient, serviceConfigured } from "@/lib/supabase/service";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { categories } from "@/content/categories";
-import { allow, TOO_MANY } from "@/lib/rate-limit";
+import { allow, allowGlobal, visitorId, TOO_MANY } from "@/lib/rate-limit";
 import { getPracticeNote } from "@/lib/cms";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -58,11 +59,14 @@ export async function submitComment(_prev: FormState, fd: FormData): Promise<For
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Please add a valid email address. It is never shown." };
   if (body.length < 2 || body.length > 2000) return { ok: false, message: "Please write a comment of up to 2,000 characters." };
   if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: comments aren't stored yet.)" };
-  const { error } = await createPublicClient().from("comments").insert({ content_slug: slug, display_name: name, email, body });
+  if (!serviceConfigured) return { ok: false, message: COMMENTS_OFF };
+  // Comments are saved with the server key only, after the checks above (the public key can't add them).
+  const { error } = await createServiceClient().from("comments").insert({ content_slug: slug, display_name: name, email, body, status: "pending" });
   if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
   return { ok: true, message: "Thanks! Your comment will appear once a moderator has checked it." };
 }
 
+const COMMENTS_OFF = "Comments aren't available right now. Please try again later.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A comment or reply on a practice note. These go live at once; the owner reviews afterwards. */
@@ -81,10 +85,11 @@ export async function submitDiscussionComment(_prev: FormState, fd: FormData): P
   if (looksLikeContactDetails(body)) return { ok: false, message: "Please remove phone numbers or email addresses. This keeps you and others safe." };
   if (fd.get("confirm") !== "on") return { ok: false, message: "Please tick the box to confirm your comment doesn't identify anyone." };
   if (!supabaseConfigured) return { ok: true, message: "Thanks! (Preview mode: comments aren't stored yet.)" };
+  if (!serviceConfigured) return { ok: false, message: COMMENTS_OFF };
   const note = await getPracticeNote(slug);
   if (!note || !note.discussionOpen) return { ok: false, message: "Comments are closed on this note." };
   const key = `note-${slug}`;
-  const { error } = await createPublicClient().from("comments").insert({ content_slug: key, parent_id: parentId, display_name: name, email, body, status: "approved" });
+  const { error } = await createServiceClient().from("comments").insert({ content_slug: key, parent_id: parentId, display_name: name, email, body, status: "approved" });
   if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
   revalidateTag(`comments:${key}`, { expire: 0 });
   return { ok: true, message: "Thanks! Your comment is now live." };
@@ -98,7 +103,9 @@ export async function reportComment(_prev: FormState, fd: FormData): Promise<For
   const reason = str(fd, "reason").slice(0, 300) || "No reason given";
   if (!UUID.test(id) || !/^[a-z0-9-]{1,120}$/.test(slug)) return { ok: false, message: "Something went wrong." };
   if (!supabaseConfigured) return { ok: true, message: "Thanks, reported. (Preview mode)" };
-  const { error } = await createPublicClient().rpc("report_comment", { p_id: id, p_reason: reason });
+  if (!serviceConfigured) return { ok: false, message: "Reporting isn't available right now. Please use the contact page." };
+  // Each visitor counts once per comment, so one person can't hide a comment alone.
+  const { error } = await createServiceClient().rpc("report_comment", { p_id: id, p_reason: reason, p_reporter: await visitorId() });
   if (error) return { ok: false, message: "Sorry, something went wrong. Please try again later." };
   revalidateTag(`comments:note-${slug}`, { expire: 0 });
   return { ok: true, message: "Thanks, the pharmacist has been told and will review it." };
@@ -124,6 +131,10 @@ export async function recordView(path: string) {
 
 export type AskAiState = { question?: string; answer?: string; sources?: { n: number; title: string; detail: string; page: number | null }[]; urgent?: boolean; error?: string } | null;
 
+const DAY = 24 * 60 * 60_000;
+const AI_PER_VISITOR_PER_DAY = 20;
+const AI_DAILY_LIMIT = Math.max(1, Number(process.env.AI_DAILY_LIMIT) || 200);
+
 /** Instant answer from the reference library (see src/lib/assistant.ts). */
 export async function askAssistant(_prev: AskAiState, fd: FormData): Promise<AskAiState> {
   const { answerQuestion, assistantConfigured } = await import("@/lib/assistant");
@@ -132,7 +143,9 @@ export async function askAssistant(_prev: AskAiState, fd: FormData): Promise<Ask
   if (!assistantConfigured) return { question, error: "Instant answers aren't switched on yet. Please send your question to our pharmacist below." };
   if (question.length < 10) return { question, error: "Please write your question in a little more detail." };
   if (question.length > 1000) return { question, error: "Please keep your question under 1,000 characters." };
-  if (!(await allow("ask-ai", 6, 10 * 60_000))) return { question, error: TOO_MANY };
+  // Each answer costs money, so limit per visitor and in total per day before calling the AI.
+  if (!(await allow("ask-ai", 6, 10 * 60_000)) || !(await allow("ask-ai-day", AI_PER_VISITOR_PER_DAY, DAY))) return { question, error: TOO_MANY };
+  if (!(await allowGlobal("ask-ai-day", AI_DAILY_LIMIT, DAY))) return { question, error: "Instant answers have reached today's limit. Please send your question to our pharmacist below, or try again tomorrow." };
   try {
     return { question, ...(await answerQuestion(question)) };
   } catch (e) {

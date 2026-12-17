@@ -67,7 +67,7 @@ async function Comments({ searchParams }: { searchParams: PageProps<"/admin/comm
     supabase.from("comment_reports").select("comment_id, reason").limit(1000),
   ]);
   const reasonsFor = (id: string) => (reports.data ?? []).filter((r) => r.comment_id === id).map((r) => r.reason);
-  const dbError = (pending.error || recent.error) && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm">Practice-notes discussion needs the database update <code>0003_practice_notes.sql</code> ({(pending.error ?? recent.error)?.message}).</p>;
+  const dbError = (pending.error || recent.error) && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm">Practice-notes discussion needs the database update <code>0005_practice_notes.sql</code> ({(pending.error ?? recent.error)?.message}).</p>;
 
   return (
     <>

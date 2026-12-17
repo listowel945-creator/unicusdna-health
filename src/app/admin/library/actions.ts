@@ -31,6 +31,8 @@ export async function saveLibraryItem(fd: FormData): Promise<{ error?: string; i
   const path = String(fd.get("path") ?? "");
   const title = text(fd, "title", 300);
   if (!path) return { error: "The file didn't upload." };
+  // Only accept a path made by startLibraryUpload, so a tampered form can't point at (or delete) another file.
+  if (!/^\d{4}\/[0-9a-f-]{36}-[\w-]{1,80}\.[a-z0-9]{2,5}$/i.test(path)) return { error: "The upload link was invalid. Please try again." };
   if (!title) return { error: "Add a title." };
   const kind = String(fd.get("kind"));
   const year = Number(fd.get("year"));
