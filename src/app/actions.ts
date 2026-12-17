@@ -121,3 +121,22 @@ export async function recordView(path: string) {
   if (!(await allow("view", 60, 60_000))) return;
   await createPublicClient().rpc("record_view", { p_path: path.slice(0, 200) });
 }
+
+export type AskAiState = { question?: string; answer?: string; sources?: { n: number; title: string; detail: string; page: number | null }[]; urgent?: boolean; error?: string } | null;
+
+/** Instant answer from the reference library (see src/lib/assistant.ts). */
+export async function askAssistant(_prev: AskAiState, fd: FormData): Promise<AskAiState> {
+  const { answerQuestion, assistantConfigured } = await import("@/lib/assistant");
+  const question = String(fd.get("question") ?? "").trim();
+  if (String(fd.get("website") ?? "")) return { error: "Something went wrong. Please try again." };
+  if (!assistantConfigured) return { question, error: "Instant answers aren't switched on yet. Please send your question to our pharmacist below." };
+  if (question.length < 10) return { question, error: "Please write your question in a little more detail." };
+  if (question.length > 1000) return { question, error: "Please keep your question under 1,000 characters." };
+  if (!(await allow("ask-ai", 6, 10 * 60_000))) return { question, error: TOO_MANY };
+  try {
+    return { question, ...(await answerQuestion(question)) };
+  } catch (e) {
+    console.error("askAssistant failed", e);
+    return { question, error: "Sorry, the assistant couldn't answer just now. Please try again in a minute, or send your question to our pharmacist below." };
+  }
+}

@@ -28,3 +28,11 @@ export function formatSize(bytes: number | null | undefined) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+
+export const VISIBILITY = [
+  ["private", "Private (admins only)"],
+  ["citation", "Public citation only (no file)"],
+  ["public", "Public with download (open access only)"],
+] as const;
+export const visibilityLabel = (v: string) => VISIBILITY.find(([k]) => k === v)?.[1] ?? v;
+export const AI_FILE_TYPES = ["pdf", "txt"];

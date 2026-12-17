@@ -26,7 +26,7 @@ export function Footer() {
           <div>
             <h2 className="mb-3 font-mono text-xs uppercase tracking-widest text-pulse">Explore</h2>
             <ul className="space-y-2 text-sm">
-              {[["/articles", "Health articles"], ["/videos", "Videos"], ["/topics", "Health topics"], ["/medicines", "Medicines"], ["/myths", "Myth busters"], ["/practice-notes", "Practice notes"], ["/ask", "Ask a health professional"], ["/search", "Search"]].map(([href, label]) => (
+              {[["/articles", "Health articles"], ["/videos", "Videos"], ["/topics", "Health topics"], ["/medicines", "Medicines"], ["/myths", "Myth busters"], ["/practice-notes", "Practice notes"], ["/ask", "Ask a health professional"], ["/library", "Reference library"], ["/search", "Search"]].map(([href, label]) => (
                 <li key={href}><Link href={href} className="hover:text-white">{label}</Link></li>
               ))}
             </ul>
