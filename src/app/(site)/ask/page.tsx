@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Siren } from "lucide-react";
 import { Container, PageHero, SampleNotice } from "@/components/ui";
 import { AskForm } from "@/components/AskForm";
+import { AskAssistant } from "@/components/AskAssistant";
+import { assistantConfigured } from "@/lib/assistant";
+
+// Instant answers search the library and call the AI, which can take up to a minute.
+export const maxDuration = 60;
 import { getQandA } from "@/lib/cms";
 import { getCategory } from "@/content/categories";
 
@@ -21,6 +26,7 @@ export default async function AskPage() {
               <p className="text-sm text-slate-800">Do not use this form for emergencies. If you have chest pain, difficulty breathing, heavy bleeding, fits, signs of stroke or thoughts of harming yourself, call <strong>112</strong> or go to the nearest hospital now.</p>
             </div>
           </div>
+          {assistantConfigured && <AskAssistant />}
           <AskForm />
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
             <li>Answers are general education, not a diagnosis or prescription.</li>

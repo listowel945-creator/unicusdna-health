@@ -30,6 +30,7 @@ export const mainNav = [
   { href: "/myths", label: "Myth Busters" },
   { href: "/practice-notes", label: "Practice Notes" },
   { href: "/ask", label: "Ask a Pro" },
+  { href: "/library", label: "Library" },
   { href: "/about", label: "About" },
 ];
 

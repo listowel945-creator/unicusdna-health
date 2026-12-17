@@ -199,3 +199,11 @@ export async function setSubscriberStatus(fd: FormData) {
   await supabase.from("newsletter_subscribers").update({ unsubscribed }).eq("id", String(fd.get("id")));
   revalidatePath("/admin/subscribers");
 }
+
+export async function setAnswerStatus(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const status = String(fd.get("status"));
+  if (!["new", "reviewed", "needs_follow_up"].includes(status)) return;
+  await supabase.from("ai_answers").update({ status, admin_notes: String(fd.get("notes") ?? "").slice(0, 5000) || null }).eq("id", String(fd.get("id")));
+  revalidatePath("/admin/answers");
+}

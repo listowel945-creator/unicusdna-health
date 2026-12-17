@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
-import { ACCEPT, KINDS, LIBRARY_BUCKET, formatSize } from "@/lib/library";
+import { ACCEPT, KINDS, LIBRARY_BUCKET, VISIBILITY, formatSize } from "@/lib/library";
 import { saveLibraryItem, startLibraryUpload } from "./actions";
 
 const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2";
@@ -34,7 +34,7 @@ export function UploadForm() {
       const saved = await saveLibraryItem(fd);
       if (saved.error) return setStatus({ error: saved.error });
       formRef.current?.reset();
-      setStatus({ done: `Added "${fd.get("title")}".` });
+      setStatus({ done: `Added "${fd.get("title")}". ${saved.info ?? ""}`.trim() });
     } catch (err) {
       setStatus({ error: `Upload failed (${err instanceof Error ? err.message : String(err)}).` });
     }
@@ -68,8 +68,21 @@ export function UploadForm() {
       <label className="text-sm font-bold">DOI or link
         <input name="doi_url" maxLength={500} placeholder="e.g. 10.1036/... or https://..." className={field} />
       </label>
-      <label className="sm:col-span-2 text-sm font-bold">Notes
+      <label className="sm:col-span-2 text-sm font-bold">Public summary <span className="font-normal text-slate-500">(shown on the public Library page if you list it)</span>
+        <textarea name="summary" rows={2} maxLength={2000} placeholder="One or two lines on what this covers and who it's for" className={field} />
+      </label>
+      <label className="sm:col-span-2 text-sm font-bold">Private notes <span className="font-normal text-slate-500">(admins only)</span>
         <textarea name="notes" rows={3} maxLength={5000} placeholder="Key chapters, why it's useful, access details…" className={field} />
+      </label>
+      <label className="text-sm font-bold">Who can see it
+        <select name="visibility" defaultValue="private" className={field}>
+          {VISIBILITY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        <span className="mt-1 block font-normal text-slate-500">Copyrighted books (e.g. DiPiro): private or citation only. Download only for open-access material you&apos;re allowed to share (NICE, WHO, open papers).</span>
+      </label>
+      <label className="flex items-start gap-3 self-start pt-6 text-sm">
+        <input type="checkbox" name="use_for_ai" className="mt-1 h-5 w-5 accent-helix" />
+        <span><strong>Use for AI answers</strong> on the Ask page (PDF or .txt). Check your licence allows it; the AI only paraphrases and cites.</span>
       </label>
       <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
         <button disabled={status.busy} className="rounded-full bg-helix px-5 py-2.5 font-bold text-white hover:bg-helix-600 disabled:opacity-60">
