@@ -29,6 +29,7 @@ export default defineConfig({
           .title("Content")
           .items([
             S.documentTypeListItem("article").title("Articles"),
+            S.documentTypeListItem("practiceNote").title("Practice notes"),
             S.documentTypeListItem("video").title("Videos"),
             S.documentTypeListItem("myth").title("Myth busters"),
             S.documentTypeListItem("medicineGuide").title("Medicine guides"),

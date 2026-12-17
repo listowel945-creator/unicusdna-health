@@ -4,6 +4,8 @@ export function sitePath(doc: { _type?: string; slug?: { current?: string } } | 
   switch (doc?._type) {
     case "article":
       return slug ? `/articles/${slug}` : "/articles";
+    case "practiceNote":
+      return slug ? `/practice-notes/${slug}` : "/practice-notes";
     case "medicineGuide":
       return slug ? `/medicines/${slug}` : "/medicines";
     case "video":

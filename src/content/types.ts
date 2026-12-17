@@ -122,3 +122,16 @@ export interface QAndA {
   category: CategorySlug;
   answeredBy: Person | null;
 }
+
+export interface PracticeNote {
+  slug: string;
+  title: string;
+  summary: string;
+  category: CategorySlug;
+  setting: string | null;
+  body: Block[];
+  keyLearning: string;
+  author: Person | null;
+  discussionOpen: boolean;
+  publishedAt: string;
+}

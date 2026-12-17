@@ -28,6 +28,7 @@ export const mainNav = [
   { href: "/topics", label: "Health Topics" },
   { href: "/medicines", label: "Medicines" },
   { href: "/myths", label: "Myth Busters" },
+  { href: "/practice-notes", label: "Practice Notes" },
   { href: "/ask", label: "Ask a Pro" },
   { href: "/about", label: "About" },
 ];
