@@ -40,7 +40,7 @@ export function VideoCard({ video }: { video: Video }) {
           </button>
         )}
         <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2 py-0.5 font-mono text-xs">
-          0:{String(video.durationSeconds).padStart(2, "0")}
+          {Math.floor(video.durationSeconds / 60)}:{String(video.durationSeconds % 60).padStart(2, "0")}
         </span>
       </div>
       <div className="space-y-1 p-4">

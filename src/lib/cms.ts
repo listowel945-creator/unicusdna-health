@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
 import { fromPortableText } from "./portable";
+import { youtubeIdFrom } from "./youtube";
 import type { Article, MedicineGuide, Myth, Person, PracticeNote, QAndA, Video } from "@/content/types";
 import * as sample from "@/content/sample";
 
@@ -114,10 +115,4 @@ export async function getPracticeNotes(): Promise<PracticeNote[]> {
 
 export async function getPracticeNote(slug: string): Promise<PracticeNote | undefined> {
   return (await getPracticeNotes()).find((n) => n.slug === slug);
-}
-
-export function youtubeIdFrom(url?: string | null): string | null {
-  if (!url) return null;
-  const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
 }

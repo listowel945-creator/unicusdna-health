@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 import { categoryOptions, clinicalReviewRule } from "./shared";
+import { parseYouTube } from "../../lib/youtube";
+import { YouTubeInput } from "../components/YouTubeInput";
 
 export const video = defineType({
   name: "video",
@@ -8,12 +10,33 @@ export const video = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
-    defineField({ name: "youtubeUrl", title: "YouTube link", type: "url", description: "Paste the link to one video (open the video on YouTube, tap Share, Copy link). A channel link such as youtube.com/@yourname will not play. Without a video link the card shows as \"Coming soon\" on the site.", validation: (r) => r.custom((url?: string) => !url || /(?:youtu\.be\/|v=|shorts\/|embed\/)[A-Za-z0-9_-]{11}/.test(url) || "This is not a link to one video. Open the video itself on YouTube, tap Share, then Copy link, and paste that here.") }),
+    defineField({
+      name: "youtubeUrl",
+      title: "YouTube link",
+      type: "url",
+      description: "Open the video on YouTube, tap Share, then Copy link, and paste it here. Shorts, normal videos and live streams all work. A player appears below so you can check it is the right video. A channel link such as youtube.com/@yourname will not play.",
+      components: { input: YouTubeInput },
+      validation: (r) => [
+        r.custom((url?: string) => !url || !!parseYouTube(url) || "This is not a link to one video. Open the video itself on YouTube, tap Share, then Copy link, and paste that here."),
+        r.custom((url?: string) => !!url || "No video link yet: this will show as \"Coming soon\" on the site.").warning(),
+      ],
+    }),
     defineField({ name: "summary", type: "string" }),
     defineField({ name: "category", type: "string", options: { list: categoryOptions }, validation: (r) => r.required() }),
     defineField({ name: "durationSeconds", title: "Length (seconds)", type: "number", initialValue: 60 }),
-    defineField({ name: "publishedAt", type: "datetime", initialValue: () => new Date().toISOString(), validation: (r) => r.required() }),
+    defineField({ name: "publishedAt", title: "Publish date", type: "datetime", description: "Set a future date to schedule the video.", initialValue: () => new Date().toISOString(), validation: (r) => r.required() }),
   ],
+  preview: {
+    select: { title: "title", url: "youtubeUrl" },
+    prepare: ({ title, url }) => {
+      const v = parseYouTube(url);
+      return {
+        title,
+        subtitle: v ? (v.isShort ? "YouTube Short" : "YouTube video") : "No video link yet (shows as Coming soon)",
+        imageUrl: v ? `https://i.ytimg.com/vi/${v.id}/default.jpg` : undefined,
+      };
+    },
+  },
 });
 
 export const myth = defineType({
