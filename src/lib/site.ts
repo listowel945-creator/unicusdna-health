@@ -14,7 +14,7 @@ export const site = {
   whatsappNumber: "", // international format without +, e.g. 233XXXXXXXXX
   emergencyNumber: "112",
   social: [
-    { name: "YouTube", href: "#" },
+    { name: "YouTube", href: "https://www.youtube.com/@drunicusdna" },
     { name: "TikTok", href: "#" },
     { name: "Instagram", href: "#" },
     { name: "Facebook", href: "#" },

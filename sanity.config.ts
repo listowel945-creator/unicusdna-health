@@ -7,6 +7,10 @@ import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { sitePath } from "./src/sanity/siteUrl";
 import { viewOnSite } from "./src/sanity/viewOnSite";
+import { DraftPreview } from "./src/sanity/components/DraftPreview";
+
+// Types that get a "Preview" tab showing the unpublished draft.
+const previewTypes = ["article", "practiceNote", "video", "myth"];
 
 export default defineConfig({
   basePath: "/studio",
@@ -24,6 +28,8 @@ export default defineConfig({
   },
   plugins: [
     structureTool({
+      defaultDocumentNode: (S, { schemaType }) =>
+        previewTypes.includes(schemaType) ? S.document().views([S.view.form(), S.view.component(DraftPreview).title("Preview")]) : S.document(),
       structure: (S) =>
         S.list()
           .title("Content")
