@@ -1,0 +1,60 @@
+name: Claude code review
+
+# Reviews every pull request automatically with Claude.
+# Auth: the owner's Claude subscription token, saved as the repo secret
+# CLAUDE_CODE_OAUTH_TOKEN (made with `claude setup-token`). No paid API key.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts and PRs from forks (forks can't read the secret).
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Claude review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          use_sticky_comment: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request for the UnicusDNA health education site
+            (Next.js 16, Sanity, Supabase, Vercel). Read CLAUDE.md and AGENTS.md first
+            and flag anything that breaks their rules.
+
+            Focus on, in order:
+            1. Bugs and broken behaviour.
+            2. Security: secrets or keys in code, Supabase row-level security and grants,
+               admin routes that skip requireAdmin(), anything that could expose private data
+               or make the repo or its code public.
+            3. SQL migrations: correct numbering, safe to re-run, right project.
+            4. Brand and contrast rules, and the "educational only, not medical advice" label
+               on health content.
+
+            Keep it short and plain. Use inline comments for specific lines and one summary
+            comment. Say clearly if you found nothing important. Do not push commits,
+            approve or merge.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

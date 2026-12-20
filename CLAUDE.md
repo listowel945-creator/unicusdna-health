@@ -45,6 +45,9 @@
 - Use **https://unicusdna-health.vercel.app** until unicusdna.health is bought. Never buy the domain without the owner's yes.
 - When a custom domain is added, also add it as a Sanity CORS origin (with credentials) and update `NEXT_PUBLIC_SITE_URL`.
 
+## Automatic code review
+- `.github/workflows/claude-code-review.yml` reviews every non-draft PR with Claude, using the repo secret `CLAUDE_CODE_OAUTH_TOKEN` (the owner's subscription token). Never print or commit that token.
+
 ## Spending
 - Quote the cost and get a yes before spending credits or money (vidIQ, Canva, Anthropic API, domains).
 
