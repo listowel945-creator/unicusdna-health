@@ -20,6 +20,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/claude-md-size.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/scheduled-tasks-reminder.mjs\""
+          }
+        ]
       }
     ],
     "SessionStart": [

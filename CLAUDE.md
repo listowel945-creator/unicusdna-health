@@ -47,3 +47,7 @@
 
 ## Spending
 - Quote the cost and get a yes before spending credits or money (vidIQ, Canva, Anthropic API, domains).
+
+## Scheduled tasks
+- Five daily scheduled tasks depend on this project: "UnicusDNA – Daily Short script", "Security & site check", "Content ideas", "Status & neuroscience brief", "Drive backup".
+- When code, CLAUDE.md, skills, hooks or prompts change, tell the owner which of these tasks may need the same change (the hook `.claude/hooks/scheduled-tasks-reminder.mjs` prompts this). Don't edit the tasks without their yes. If tasks are added or renamed, update the list here and in the hook.
